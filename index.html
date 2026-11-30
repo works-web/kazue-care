@@ -3,7 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kazue 介護美容ケア</title>
+<title>Kazue 介護美容ケア｜京都・大阪の訪問介護美容</title>
+<meta name="description" content="茨木市のケアビューティスト、和恵による訪問介護美容ケア。京都・大阪を中心に、介護施設や地域の集まり、ご家族からのご依頼に応じて、ネイル・ハンドケア・フットケア・メイクなどの美容ケアをお届けします。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kazue 介護美容ケア">
+<meta property="og:title" content="Kazue 介護美容ケア｜京都・大阪の訪問介護美容">
+<meta property="og:description" content="介護美容を生活に取り入れ健康に。京都・大阪を中心に、お一人おひとりに寄り添った美容ケアをお届けします。">
+<meta property="og:url" content="https://kazue-care.pages.dev/">
+<meta property="og:image" content="https://kazue-care.pages.dev/img/ogp.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@400;500;700&family=EB+Garamond:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
@@ -108,7 +117,7 @@
   <div class="section-head">
     <span class="eyebrow">OUR CARE</span>
     <span class="section-num">02</span>
-    <h2>ケア内容と<br>期待できること</h2>
+    <h2>ケアメニューと<br>ご利用料金</h2>
   </div>
   <p class="care-intro">ご希望やお身体の状態に合わせて、施術内容をお選びいただけます。</p>
 
@@ -283,24 +292,47 @@
     }
 
     const targets = document.querySelectorAll(
-      'main > section, main > .photo:not(.hero-photo), main > .photo-gallery, #flow .step'
+      'main > section:not(#flow), main > .photo:not(.hero-photo), main > .photo-gallery'
     );
-    if (!targets.length) return;
+    const steps = [...document.querySelectorAll('#flow .step')];
+    if (!targets.length && !steps.length) return;
 
     document.documentElement.classList.add('js');
+    let nextStep = 0;
+    let nextStepTime = 0;
+    const stepDuration = 800;
+
     const observer = new IntersectionObserver((entries, currentObserver) => {
+      let lastVisibleStep = -1;
+
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
+        if (!entry.isIntersecting) return;
+        const index = steps.indexOf(entry.target);
+        if (index !== -1) {
+          lastVisibleStep = Math.max(lastVisibleStep, index);
+        } else {
           entry.target.classList.add('is-visible');
           currentObserver.unobserve(entry.target);
         }
       });
+
+      // Keep the line connected, even when multiple steps enter together.
+      const now = performance.now();
+      while (nextStep <= lastVisibleStep) {
+        const step = steps[nextStep++];
+        const delay = Math.max(0, nextStepTime - now);
+        step.style.setProperty('--step-delay', `${delay}ms`);
+        step.classList.add('is-visible');
+        currentObserver.unobserve(step);
+        nextStepTime = now + delay + stepDuration;
+      }
     }, { rootMargin: '0px 0px -10% 0px' });
 
     targets.forEach((target) => {
       target.classList.add('scroll-fade');
       observer.observe(target);
     });
+    steps.forEach((step) => observer.observe(step));
   })();
 </script>
 
